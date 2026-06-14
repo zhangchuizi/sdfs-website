@@ -1,0 +1,23 @@
+name = "sdfs-website"
+compatibility_date = "2024-12-01"
+
+# Cloudflare Pages 配置
+# 静态资源目录为项目根目录
+[site]
+bucket = "."
+
+# D1 数据库绑定
+# 部署前需要先创建 D1 数据库：
+# wrangler d1 create sdfs-db
+# 然后将返回的 database_id 填入下方
+[[d1_databases]]
+binding = "DB"
+database_name = "sdfs-db"
+database_id = "在此填入你的D1数据库ID"
+
+# R2 存储桶绑定（用于媒体文件上传）
+# 部署前需要先创建 R2 存储桶：
+# wrangler r2 bucket create sdfs-media
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "sdfs-media"

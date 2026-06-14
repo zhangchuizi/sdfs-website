@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>内容管理系统 - 管理后台</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #1a5276;
+      --primary-light: #2980b9;
+      --primary-dark: #0e3a56;
+      --accent: #e67e22;
+      --accent-light: #f39c12;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #2c3e50;
+      --text-light: #7f8c8d;
+      --border: #dce1e8;
+      --danger: #e74c3c;
+      --danger-light: #fde8e8;
+      --success: #27ae60;
+      --success-light: #e8f8ef;
+      --sidebar-w: 240px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ===== 顶部栏 ===== */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+    .topbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .topbar-logo svg { width: 28px; height: 28px; }
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 14px;
+    }
+    .topbar-right a {
+      color: rgba(255,255,255,.8);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .topbar-right a:hover { color: #fff; }
+
+    /* ===== 侧边栏 ===== */
+    .sidebar {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 16px 0;
+      overflow-y: auto;
+      z-index: 90;
+    }
+    .sidebar-section {
+      padding: 0 16px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,.4);
+      margin-top: 20px;
+    }
+    .sidebar-section:first-child { margin-top: 4px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+      font-size: 14px;
+      color: rgba(255,255,255,.75);
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover {
+      background: rgba(255,255,255,.08);
+      color: #fff;
+    }
+    .nav-item.active {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-left-color: var(--accent);
+    }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* ===== 主内容区 ===== */
+    .main {
+      margin-left: var(--sidebar-w);
+      margin-top: 56px;
+      padding: 24px;
+      min-height: calc(100vh - 56px);
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .page-header h2 {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* ===== 按钮 ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all .2s;
+      font-family: inherit;
+      font-weight: 500;
+    }
+    .btn svg { width: 16px; height: 16px; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover { background: var(--accent-light); }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover { background: #c0392b; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-sm { padding: 5px 12px; font-size: 13px; }
+
+    /* ===== 卡片 ===== */
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      overflow: hidden;
+    }
+
+    /* ===== 表格 ===== */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    th {
+      background: #f8f9fb;
+      font-weight: 600;
+      color: var(--text-light);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    tr:hover td { background: #fafbfc; }
+    .td-actions { white-space: nowrap; }
+    .td-actions .btn { margin-right: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .badge-section {
+      background: #eaf2f8;
+      color: var(--primary);
+    }
+
+    /* ===== 编辑器 ===== */
+    .editor-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 200;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+      overflow-y: auto;
+    }
+    .editor-overlay.active { display: flex; }
+    .editor-panel {
+      background: var(--card);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 960px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.2);
+    }
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .editor-header h3 { font-size: 18px; color: var(--primary); }
+    .editor-body { padding: 24px; }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-light);
+    }
+    .form-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color .2s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(41,128,185,.1);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* 富文本工具栏 */
+    .rte-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 8px 12px;
+      background: #f8f9fb;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+    }
+    .rte-toolbar .tb-btn {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--text);
+      transition: all .15s;
+      font-size: 14px;
+    }
+    .rte-toolbar .tb-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+    .rte-toolbar .tb-sep {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 5px 4px;
+    }
+
+    .rte-content {
+      min-height: 500px;
+      max-height: 70vh;
+      overflow-y: auto;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 0 0 6px 6px;
+      font-size: 15px;
+      line-height: 1.8;
+      outline: none;
+      background: #fff;
+    }
+    .rte-content:focus {
+      border-color: var(--primary-light);
+    }
+    .rte-content .content-section { margin-bottom: 32px; }
+    .rte-content .section-title { display: flex; align-items: center; gap: 12px; font-size: 1.2rem; font-weight: 700; color: #0e2f44; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #dce4ec; }
+    .rte-content .section-number { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; background: linear-gradient(135deg, #1a5276, #2980b9); color: #fff; border-radius: 50%; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+    .rte-content .highlight-box { background: linear-gradient(135deg, rgba(230,126,34,0.06), rgba(243,156,18,0.08)); border-left: 4px solid #e67e22; border-radius: 0 8px 8px 0; padding: 16px 20px; margin: 16px 0; }
+    .rte-content .timeline { position: relative; padding-left: 24px; margin: 16px 0; }
+    .rte-content .timeline-item { margin-bottom: 16px; padding: 12px 16px; background: #f0f4f8; border-radius: 8px; }
+    .rte-content .timeline-year { display: inline-block; padding: 2px 8px; background: #1a5276; color: #fff; border-radius: 4px; font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; }
+    .rte-content .stat-card { background: linear-gradient(135deg, rgba(26,82,118,0.04), rgba(41,128,185,0.06)); border: 1px solid #dce4ec; border-radius: 8px; padding: 16px; text-align: center; }
+    .rte-content .stat-number { font-size: 1.8rem; font-weight: 800; color: #1a5276; }
+    .rte-content .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+    .rte-content .achievement-box { background: linear-gradient(135deg, rgba(26,82,118,0.03), rgba(41,128,185,0.05)); border: 1px solid #dce4ec; border-radius: 12px; padding: 20px; margin: 16px 0; }
+    .rte-content .achievement-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .rte-content .achievement-item { display: flex; flex-direction: column; align-items: center; padding: 8px 12px; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .rte-content .achievement-number { font-size: 1.5rem; font-weight: 800; color: #e67e22; }
+    .rte-content .achievement-desc { font-size: 0.75rem; color: #5d6d7e; }
+    .rte-content .subsection { margin-top: 24px; padding-left: 16px; border-left: 3px solid #dce4ec; }
+    .rte-content .subsection-title { font-size: 1rem; font-weight: 600; color: #2c3e50; margin-bottom: 12px; }
+    .rte-content .subsection-badge { display: inline-block; padding: 2px 8px; background: linear-gradient(135deg, #1a5276, #2980b9); color: #fff; border-radius: 12px; font-size: 0.7rem; font-weight: 600; margin-right: 8px; }
+    .rte-content .placeholder-card { border: 2px dashed #dce4ec; border-radius: 12px; padding: 40px; text-align: center; color: #95a5a6; background: #fafbfc; }
+    .rte-content .award-card { background: linear-gradient(135deg, #fffbf0, #fff8e8); border: 1px solid #f0d9a0; border-radius: 12px; padding: 20px; margin-bottom: 12px; }
+    .rte-content .innovation-card { background: linear-gradient(135deg, #f0f7ff, #e8f4f8); border: 1px solid #b8d4e8; border-radius: 12px; padding: 20px; margin-bottom: 12px; }
+    .rte-content .solution-card { background: #f8fffe; border: 1px solid #d4e8e0; border-radius: 12px; padding: 20px; margin-bottom: 12px; }
+    .rte-content .diagram-content { background: linear-gradient(135deg, #f0f7ff, #e8f4f8); padding: 24px; border-radius: 8px; text-align: center; }
+    .rte-content .diagram-flow { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+    .rte-content .step-circle { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #1a5276, #2980b9); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+    .rte-content .diagram-result { font-size: 1.1rem; font-weight: 800; color: #1a5276; padding: 10px 20px; background: #fff; border-radius: 8px; display: inline-block; }
+    .rte-content .certificate-section { margin-bottom: 24px; }
+    .rte-content .certificate-section h4 { font-size: 1rem; font-weight: 600; color: #1a5276; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #dce4ec; }
+    .rte-content .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .rte-content .expert-card { background: #fff; border: 1px solid #dce4ec; border-radius: 8px; padding: 12px; }
+    .rte-content strong { color: #0e2f44; }
+    .rte-content p { margin-bottom: 12px; text-indent: 2em; }
+    .rte-content figure { margin: 16px 0; text-align: center; }
+    .rte-content figcaption { font-size: 0.85rem; color: #95a5a6; margin-top: 8px; }
+    .rte-content .key-stat { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, #1a5276, #2980b9); color: #fff; padding: 2px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+    .rte-content img {
+      max-width: 100%;
+      height: auto;
+    }
+    .rte-content h1, .rte-content h2, .rte-content h3 {
+      margin: 12px 0 8px;
+    }
+    .rte-content ul, .rte-content ol {
+      margin: 8px 0;
+      padding-left: 24px;
+    }
+
+    .editor-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ===== 媒体库 ===== */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+    }
+    .media-card {
+      background: var(--card);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      position: relative;
+    }
+    .media-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,.12);
+    }
+    .media-thumb {
+      width: 100%;
+      height: 140px;
+      background: #f0f2f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .media-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .media-thumb .file-icon {
+      font-size: 40px;
+      color: var(--text-light);
+    }
+    .media-info {
+      padding: 10px 12px;
+    }
+    .media-info .name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .media-info .meta {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+    .media-card .del-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(0,0,0,.5);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: background .2s;
+    }
+    .media-card:hover .del-btn { display: flex; }
+    .media-card .del-btn:hover { background: var(--danger); }
+
+    /* 拖拽上传区域 */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 40px;
+      text-align: center;
+      color: var(--text-light);
+      margin-bottom: 24px;
+      transition: all .2s;
+      cursor: pointer;
+    }
+    .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(230,126,34,.05);
+      color: var(--accent);
+    }
+    .drop-zone svg { width: 48px; height: 48px; margin-bottom: 12px; }
+    .drop-zone p { font-size: 15px; }
+    .drop-zone .hint { font-size: 13px; margin-top: 4px; }
+
+    /* ===== 设置页 ===== */
+    .settings-form {
+      max-width: 640px;
+    }
+    .settings-form .form-group {
+      margin-bottom: 20px;
+    }
+
+    /* ===== Toast ===== */
+    .toast-container {
+      position: fixed;
+      top: 70px;
+      right: 24px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      padding: 12px 20px;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.15);
+      animation: toastIn .3s ease;
+      max-width: 360px;
+    }
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+    .toast.info { background: var(--primary); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ===== 确认弹窗 ===== */
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 250;
+      justify-content: center;
+      align-items: center;
+    }
+    .confirm-overlay.active { display: flex; }
+    .confirm-box {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,.2);
+    }
+    .confirm-box h4 { font-size: 18px; margin-bottom: 12px; }
+    .confirm-box p { color: var(--text-light); margin-bottom: 24px; font-size: 14px; }
+    .confirm-box .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    /* ===== 新建页面弹窗 ===== */
+    .create-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 210;
+      justify-content: center;
+      align-items: center;
+    }
+    .create-overlay.active { display: flex; }
+
+    /* ===== 媒体选择器 ===== */
+    .picker-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 220;
+      justify-content: center;
+      align-items: center;
+    }
+    .picker-overlay.active { display: flex; }
+    .picker-panel {
+      background: var(--card);
+      border-radius: 12px;
+      width: 95%;
+      max-width: 900px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 32px rgba(0,0,0,.2);
+    }
+    .picker-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .picker-header h3 { font-size: 18px; color: var(--primary); }
+    .picker-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+    .picker-upload {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      margin-bottom: 16px;
+      color: var(--text-light);
+    }
+    .picker-upload:hover { border-color: var(--primary-light); background: rgba(41,128,185,.04); }
+    .picker-upload p { margin: 8px 0 0; font-size: 14px; }
+    .picker-url-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .picker-url-row .form-input { flex: 1; }
+    .picker-video-options, .picker-image-options {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .checkbox-label input[type="checkbox"] { margin: 0; }
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .picker-item {
+      border: 2px solid transparent;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all .2s;
+      background: #f5f5f5;
+    }
+    .picker-item:hover { border-color: var(--primary-light); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.1); }
+    .picker-item img { width: 100%; height: 90px; object-fit: cover; display: block; }
+    .picker-item .video-thumb {
+      width: 100%;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a5276, #2980b9);
+      color: #fff;
+      font-size: 28px;
+    }
+    .picker-item .item-name {
+      padding: 4px 6px;
+      font-size: 11px;
+      color: var(--text-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tb-btn-accent {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light)) !important;
+      color: #fff !important;
+      font-weight: 600;
+    }
+    .tb-btn-accent:hover {
+      opacity: 0.9;
+    }
+    .create-box {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 520px;
+      width: 90%;
+      box-shadow: 0 8px 32px rgba(0,0,0,.2);
+    }
+    .create-box h3 { font-size: 18px; color: var(--primary); margin-bottom: 20px; }
+    .create-box .form-group { margin-bottom: 16px; }
+
+    /* ===== 预览按钮 ===== */
+    .btn-preview {
+      background: linear-gradient(135deg, #2980b9, #1a5276);
+      color: #fff;
+    }
+    .btn-preview:hover {
+      background: linear-gradient(135deg, #3498db, #2980b9);
+    }
+
+    /* ===== 预览弹窗 ===== */
+    .preview-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,.6);
+      z-index: 230;
+      flex-direction: column;
+    }
+    .preview-overlay.active { display: flex; }
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background: var(--primary-dark);
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .preview-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .preview-badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .preview-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .preview-size-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,.2);
+      background: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      color: rgba(255,255,255,.6);
+      transition: all .2s;
+    }
+    .preview-size-btn svg { width: 18px; height: 18px; }
+    .preview-size-btn:hover { border-color: rgba(255,255,255,.5); color: #fff; }
+    .preview-size-btn.active {
+      background: rgba(255,255,255,.15);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .preview-viewport {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      background: #e8ecf0;
+      overflow: auto;
+      padding: 0;
+    }
+    .preview-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+      transition: width .3s ease;
+    }
+    .preview-viewport.size-tablet .preview-frame { width: 768px; max-width: 100%; }
+    .preview-viewport.size-mobile .preview-frame { width: 375px; max-width: 100%; }
+
+    /* ===== 隐藏区域 ===== */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* ===== 空状态 ===== */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-light);
+    }
+    .empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; }
+    .empty-state p { font-size: 15px; }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部栏 -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <path d="M3 9h18M9 21V9"/>
+      </svg>
+      内容管理系统
+    </div>
+    <div class="topbar-right">
+      <a href="/" target="_blank">查看网站</a>
+      <span id="statusDot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#27ae60;"></span>
+      <span style="font-size:13px;opacity:.8;">服务运行中</span>
+    </div>
+  </div>
+
+  <!-- 侧边栏 -->
+  <div class="sidebar">
+    <div class="sidebar-section">内容管理</div>
+    <div class="nav-item active" data-view="pages" onclick="switchView('pages')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      页面管理
+    </div>
+    <div class="nav-item" data-view="media" onclick="switchView('media')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      媒体库
+    </div>
+    <div class="sidebar-section">系统</div>
+    <div class="nav-item" data-view="settings" onclick="switchView('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      站点设置
+    </div>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="main">
+
+    <!-- ===== 页面管理 ===== -->
+    <div class="view-section active" id="view-pages">
+      <div class="page-header">
+        <h2>页面管理</h2>
+        <button class="btn btn-primary" onclick="openCreatePage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新建页面
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Slug</th>
+                <th>标题</th>
+                <th>分类</th>
+                <th>更新时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="pagesTableBody">
+              <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-light);">加载中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 媒体库 ===== -->
+    <div class="view-section" id="view-media">
+      <div class="page-header">
+        <h2>媒体库</h2>
+      </div>
+      <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p>拖拽文件到此处上传</p>
+        <p class="hint">或点击选择文件</p>
+      </div>
+      <input type="file" id="fileInput" multiple style="display:none" onchange="handleFileUpload(this.files)">
+      <div class="media-grid" id="mediaGrid"></div>
+    </div>
+
+    <!-- ===== 站点设置 ===== -->
+    <div class="view-section" id="view-settings">
+      <div class="page-header">
+        <h2>站点设置</h2>
+      </div>
+      <div class="card" style="padding:24px;">
+        <div class="settings-form" id="settingsForm">
+          <!-- 动态生成 -->
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()" style="margin-top:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          保存设置
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 页面编辑器弹窗 ===== -->
+  <div class="editor-overlay" id="editorOverlay">
+    <div class="editor-panel">
+      <div class="editor-header">
+        <h3 id="editorTitle">编辑页面</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeEditor()">✕ 关闭</button>
+      </div>
+      <div class="editor-body">
+        <input type="hidden" id="editSlug">
+        <div class="form-row">
+          <div class="form-group">
+            <label>页面标题</label>
+            <input type="text" class="form-input" id="editTitle" placeholder="输入页面标题">
+          </div>
+          <div class="form-group">
+            <label>所属分类</label>
+            <input type="text" class="form-input" id="editSection" placeholder="如：申报书、总结报告">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>页面内容</label>
+          <div class="rte-toolbar">
+            <button class="tb-btn" title="加粗" onclick="rteCmd('bold')"><b>B</b></button>
+            <button class="tb-btn" title="斜体" onclick="rteCmd('italic')"><i>I</i></button>
+            <button class="tb-btn" title="下划线" onclick="rteCmd('underline')"><u>U</u></button>
+            <button class="tb-btn" title="删除线" onclick="rteCmd('strikeThrough')"><s>S</s></button>
+            <div class="tb-sep"></div>
+            <button class="tb-btn" title="标题1" onclick="rteCmd('formatBlock','h1')">H1</button>
+            <button class="tb-btn" title="标题2" onclick="rteCmd('formatBlock','h2')">H2</button>
+            <button class="tb-btn" title="标题3" onclick="rteCmd('formatBlock','h3')">H3</button>
+            <button class="tb-btn" title="段落" onclick="rteCmd('formatBlock','p')">P</button>
+            <div class="tb-sep"></div>
+            <button class="tb-btn" title="无序列表" onclick="rteCmd('insertUnorderedList')">&#8226;列表</button>
+            <button class="tb-btn" title="有序列表" onclick="rteCmd('insertOrderedList')">1.列表</button>
+            <div class="tb-sep"></div>
+            <button class="tb-btn" title="插入链接" onclick="insertLink()">&#128279;</button>
+            <button class="tb-btn tb-btn-accent" title="从媒体库插入图片" onclick="openMediaPicker('image')">&#128247;图片</button>
+            <button class="tb-btn tb-btn-accent" title="插入视频" onclick="openMediaPicker('video')">&#127909;视频</button>
+            <button class="tb-btn" title="插入表格" onclick="insertTable()">&#9638;表格</button>
+            <button class="tb-btn" title="插入分割线" onclick="rteCmd('insertHorizontalRule')">&#8213;</button>
+            <div class="tb-sep"></div>
+            <button class="tb-btn" title="左对齐" onclick="rteCmd('justifyLeft')">&#8676;</button>
+            <button class="tb-btn" title="居中" onclick="rteCmd('justifyCenter')">&#8596;</button>
+            <button class="tb-btn" title="右对齐" onclick="rteCmd('justifyRight')">&#8677;</button>
+            <div class="tb-sep"></div>
+            <button class="tb-btn" title="文字颜色" onclick="changeTextColor()">&#127912;</button>
+            <button class="tb-btn" title="背景色" onclick="changeBgColor()">&#128308;</button>
+            <div class="tb-sep"></div>
+            <button class="tb-btn" title="撤销" onclick="rteCmd('undo')">&#8617;</button>
+            <button class="tb-btn" title="重做" onclick="rteCmd('redo')">&#8618;</button>
+            <button class="tb-btn" title="清除格式" onclick="rteCmd('removeFormat')">&#10005;</button>
+          </div>
+          <div class="rte-content" id="rteContent" contenteditable="true"></div>
+        </div>
+      </div>
+      <div class="editor-footer">
+        <button class="btn btn-outline" onclick="closeEditor()">取消</button>
+        <button class="btn btn-preview" onclick="previewPage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          预览
+        </button>
+        <button class="btn btn-primary" onclick="savePage()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          保存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 媒体选择器弹窗 ===== -->
+  <div class="picker-overlay" id="pickerOverlay">
+    <div class="picker-panel">
+      <div class="picker-header">
+        <h3 id="pickerTitle">选择图片</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeMediaPicker()">✕ 关闭</button>
+      </div>
+      <div class="picker-body">
+        <!-- 上传区域 -->
+        <div class="picker-upload" id="pickerDropZone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p>拖拽文件到此处上传，或点击选择文件</p>
+          <input type="file" id="pickerFileInput" multiple accept="image/*,video/*" style="display:none" onchange="handlePickerUpload(this.files)">
+        </div>
+        <!-- URL输入 -->
+        <div class="picker-url-row">
+          <input type="text" class="form-input" id="pickerUrlInput" placeholder="或输入外部URL（如视频嵌入地址）">
+          <button class="btn btn-primary btn-sm" onclick="insertFromUrl()">插入</button>
+        </div>
+        <!-- 视频选项 -->
+        <div class="picker-video-options" id="pickerVideoOptions" style="display:none">
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label>视频宽度</label>
+              <input type="text" class="form-input" id="videoWidth" value="100%" placeholder="如 100% 或 640px">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label>视频高度</label>
+              <input type="text" class="form-input" id="videoHeight" value="auto" placeholder="如 auto 或 360px">
+            </div>
+            <div class="form-group" style="flex:0 0 auto;align-self:flex-end">
+              <label class="checkbox-label"><input type="checkbox" id="videoAutoplay"> 自动播放</label>
+            </div>
+            <div class="form-group" style="flex:0 0 auto;align-self:flex-end">
+              <label class="checkbox-label"><input type="checkbox" id="videoControls" checked> 显示控件</label>
+            </div>
+          </div>
+        </div>
+        <!-- 图片选项 -->
+        <div class="picker-image-options" id="pickerImageOptions" style="display:none">
+          <div class="form-row">
+            <div class="form-group" style="flex:1">
+              <label>图片宽度</label>
+              <input type="text" class="form-input" id="imgWidth" value="" placeholder="如 100% 或 400px，留空为原始大小">
+            </div>
+            <div class="form-group" style="flex:1">
+              <label>对齐方式</label>
+              <select class="form-input" id="imgAlign">
+                <option value="none">默认</option>
+                <option value="left">左对齐</option>
+                <option value="center" selected>居中</option>
+                <option value="right">右对齐</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex:1">
+              <label>图片说明</label>
+              <input type="text" class="form-input" id="imgCaption" placeholder="可选，图片下方说明文字">
+            </div>
+          </div>
+        </div>
+        <!-- 媒体网格 -->
+        <div class="picker-grid" id="pickerGrid">
+          <div class="empty-state">加载中...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 预览弹窗 ===== -->
+  <div class="preview-overlay" id="previewOverlay">
+    <div class="preview-panel">
+      <div class="preview-toolbar">
+        <div class="preview-info">
+          <span id="previewPageTitle">页面预览</span>
+          <span class="preview-badge">预览模式</span>
+        </div>
+        <div class="preview-actions">
+          <button class="preview-size-btn active" onclick="setPreviewSize('desktop')" title="桌面端">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </button>
+          <button class="preview-size-btn" onclick="setPreviewSize('tablet')" title="平板端">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+          </button>
+          <button class="preview-size-btn" onclick="setPreviewSize('mobile')" title="手机端">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="closePreview()">✕ 关闭预览</button>
+        </div>
+      </div>
+      <div class="preview-viewport" id="previewViewport">
+        <iframe id="previewFrame" class="preview-frame"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 新建页面弹窗 ===== -->
+  <div class="create-overlay" id="createOverlay">
+    <div class="create-box">
+      <h3>新建页面</h3>
+      <div class="form-group">
+        <label>页面 Slug</label>
+        <input type="text" class="form-input" id="createSlug" placeholder="如：sbs/cgjj 或 index">
+      </div>
+      <div class="form-group">
+        <label>页面标题</label>
+        <input type="text" class="form-input" id="createTitle" placeholder="输入页面标题">
+      </div>
+      <div class="form-group">
+        <label>所属分类</label>
+        <input type="text" class="form-input" id="createSection" placeholder="如：申报书、总结报告">
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+        <button class="btn btn-outline" onclick="closeCreatePage()">取消</button>
+        <button class="btn btn-primary" onclick="submitCreatePage()">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 确认弹窗 ===== -->
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+      <h4 id="confirmTitle">确认操作</h4>
+      <p id="confirmMsg">确定要执行此操作吗？</p>
+      <div class="btn-group">
+        <button class="btn btn-outline" onclick="closeConfirm()">取消</button>
+        <button class="btn btn-danger" id="confirmBtn" onclick="">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Toast容器 ===== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const API = (function() {
+      // Cloudflare Pages 部署时使用相对路径，本地开发时使用 localhost:3001
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        return 'http://localhost:3001/api';
+      }
+      return '/api';
+    })();
+
+    // ===== Toast =====
+    function toast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    // ===== 确认弹窗 =====
+    let confirmCallback = null;
+    function showConfirm(title, msg, cb) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMsg').textContent = msg;
+      confirmCallback = cb;
+      document.getElementById('confirmOverlay').classList.add('active');
+    }
+    function closeConfirm() {
+      document.getElementById('confirmOverlay').classList.remove('active');
+      confirmCallback = null;
+    }
+    document.getElementById('confirmBtn').onclick = function() {
+      if (confirmCallback) confirmCallback();
+      closeConfirm();
+    };
+
+    // ===== 视图切换 =====
+    function switchView(view) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + view).classList.add('active');
+      document.querySelector(`.nav-item[data-view="${view}"]`).classList.add('active');
+      if (view === 'pages') loadPages();
+      if (view === 'media') loadMedia();
+      if (view === 'settings') loadSettings();
+    }
+
+    // ===== 页面管理 =====
+    let pagesData = [];
+
+    async function loadPages() {
+      try {
+        const res = await fetch(API + '/pages');
+        const json = await res.json();
+        if (json.success) {
+          pagesData = json.data;
+          renderPages();
+        }
+      } catch (e) {
+        toast('加载页面列表失败: ' + e.message, 'error');
+      }
+    }
+
+    function renderPages() {
+      const tbody = document.getElementById('pagesTableBody');
+      if (pagesData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-light);">暂无页面</td></tr>';
+        return;
+      }
+      tbody.innerHTML = pagesData.map(p => `
+        <tr>
+          <td><code style="background:#f0f2f5;padding:2px 8px;border-radius:4px;font-size:13px;">${escHtml(p.slug)}</code></td>
+          <td>${escHtml(p.title)}</td>
+          <td>${p.section ? '<span class="badge badge-section">' + escHtml(p.section) + '</span>' : '-'}</td>
+          <td style="color:var(--text-light);font-size:13px;">${p.updated_at || '-'}</td>
+          <td class="td-actions">
+            <button class="btn btn-outline btn-sm" onclick="openEditor('${escAttr(p.slug)}')">编辑</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmDeletePage('${escAttr(p.slug)}', '${escAttr(p.title)}')">删除</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function escHtml(s) {
+      if (!s) return '';
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function escAttr(s) {
+      if (!s) return '';
+      return s.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // 新建页面
+    function openCreatePage() {
+      document.getElementById('createSlug').value = '';
+      document.getElementById('createTitle').value = '';
+      document.getElementById('createSection').value = '';
+      document.getElementById('createOverlay').classList.add('active');
+    }
+    function closeCreatePage() {
+      document.getElementById('createOverlay').classList.remove('active');
+    }
+    async function submitCreatePage() {
+      const slug = document.getElementById('createSlug').value.trim();
+      const title = document.getElementById('createTitle').value.trim();
+      const section = document.getElementById('createSection').value.trim();
+      if (!slug || !title) {
+        toast('Slug和标题为必填项', 'error');
+        return;
+      }
+      try {
+        const res = await fetch(API + '/pages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, title, section, content: '<p>请编辑此页面内容</p>' })
+        });
+        const json = await res.json();
+        if (json.success) {
+          toast('页面创建成功', 'success');
+          closeCreatePage();
+          loadPages();
+        } else {
+          toast(json.error || '创建失败', 'error');
+        }
+      } catch (e) {
+        toast('创建失败: ' + e.message, 'error');
+      }
+    }
+
+    // 编辑页面
+    function openEditor(slug) {
+      const page = pagesData.find(p => p.slug === slug);
+      if (!page) return;
+      document.getElementById('editSlug').value = page.slug;
+      document.getElementById('editTitle').value = page.title;
+      document.getElementById('editSection').value = page.section || '';
+      document.getElementById('rteContent').innerHTML = page.content || '';
+      document.getElementById('editorTitle').textContent = '编辑页面 - ' + page.title;
+      document.getElementById('editorOverlay').classList.add('active');
+    }
+    function closeEditor() {
+      document.getElementById('editorOverlay').classList.remove('active');
+    }
+    async function savePage() {
+      const slug = document.getElementById('editSlug').value;
+      const title = document.getElementById('editTitle').value.trim();
+      const section = document.getElementById('editSection').value.trim();
+      const content = document.getElementById('rteContent').innerHTML;
+      if (!title) {
+        toast('标题不能为空', 'error');
+        return;
+      }
+      const apiSlug = slug.replace(/\//g, '__');
+      try {
+        const res = await fetch(API + '/pages/' + apiSlug, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, section, content })
+        });
+        const json = await res.json();
+        if (json.success) {
+          toast('保存成功', 'success');
+          closeEditor();
+          loadPages();
+        } else {
+          toast(json.error || '保存失败', 'error');
+        }
+      } catch (e) {
+        toast('保存失败: ' + e.message, 'error');
+      }
+    }
+
+    // 删除页面
+    function confirmDeletePage(slug, title) {
+      showConfirm('删除页面', '确定要删除页面"' + title + '"吗？此操作不可恢复。', async () => {
+        const apiSlug = slug.replace(/\//g, '__');
+        try {
+          const res = await fetch(API + '/pages/' + apiSlug, { method: 'DELETE' });
+          const json = await res.json();
+          if (json.success) {
+            toast('删除成功', 'success');
+            loadPages();
+          } else {
+            toast(json.error || '删除失败', 'error');
+          }
+        } catch (e) {
+          toast('删除失败: ' + e.message, 'error');
+        }
+      });
+    }
+
+    // 富文本编辑器命令
+    function rteCmd(cmd, val) {
+      if (cmd === 'formatBlock' && val) {
+        document.execCommand(cmd, false, '<' + val + '>');
+      } else {
+        document.execCommand(cmd, false, val || null);
+      }
+      document.getElementById('rteContent').focus();
+    }
+
+    function insertLink() {
+      const url = prompt('请输入链接地址:', 'https://');
+      if (url) {
+        document.execCommand('createLink', false, url);
+        document.getElementById('rteContent').focus();
+      }
+    }
+
+    // ===== 媒体选择器 =====
+    let pickerMode = 'image'; // 'image' or 'video'
+
+    function openMediaPicker(mode) {
+      pickerMode = mode;
+      document.getElementById('pickerTitle').textContent = mode === 'image' ? '选择图片' : '选择视频';
+      document.getElementById('pickerVideoOptions').style.display = mode === 'video' ? 'block' : 'none';
+      document.getElementById('pickerImageOptions').style.display = mode === 'image' ? 'block' : 'none';
+      document.getElementById('pickerUrlInput').placeholder = mode === 'video'
+        ? '或输入视频URL（支持 mp4/webm 或 YouTube/Bilibili 嵌入地址）'
+        : '或输入图片URL';
+      document.getElementById('pickerFileInput').accept = mode === 'video' ? 'video/*' : 'image/*';
+      document.getElementById('pickerOverlay').classList.add('active');
+      loadPickerMedia();
+    }
+
+    function closeMediaPicker() {
+      document.getElementById('pickerOverlay').classList.remove('active');
+    }
+
+    async function loadPickerMedia() {
+      const grid = document.getElementById('pickerGrid');
+      grid.innerHTML = '<div class="empty-state">加载中...</div>';
+      try {
+        const res = await fetch(API + '/media');
+        const json = await res.json();
+        if (!json.success) return;
+        const items = json.data.filter(m => {
+          if (pickerMode === 'image') return m.mimetype && m.mimetype.startsWith('image/');
+          if (pickerMode === 'video') return m.mimetype && m.mimetype.startsWith('video/');
+          return true;
+        });
+        if (items.length === 0) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">暂无' + (pickerMode === 'image' ? '图片' : '视频') + '文件，请先上传</div>';
+          return;
+        }
+        grid.innerHTML = items.map(m => {
+          const url = m.path;
+          if (m.mimetype.startsWith('image/')) {
+            return '<div class="picker-item" onclick="selectPickerMedia(\'' + escAttr(url) + '\',\'' + escAttr(m.original_name) + '\')">' +
+              '<img src="' + escAttr(url) + '" alt="' + escAttr(m.original_name) + '">' +
+              '<div class="item-name">' + escHtml(m.original_name) + '</div></div>';
+          } else {
+            return '<div class="picker-item" onclick="selectPickerMedia(\'' + escAttr(url) + '\',\'' + escAttr(m.original_name) + '\')">' +
+              '<div class="video-thumb">&#9654;</div>' +
+              '<div class="item-name">' + escHtml(m.original_name) + '</div></div>';
+          }
+        }).join('');
+      } catch (e) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;color:#e74c3c;">加载失败</div>';
+      }
+    }
+
+    function selectPickerMedia(url, name) {
+      if (pickerMode === 'image') {
+        insertImageToEditor(url);
+      } else {
+        insertVideoToEditor(url);
+      }
+      closeMediaPicker();
+    }
+
+    function insertFromUrl() {
+      const url = document.getElementById('pickerUrlInput').value.trim();
+      if (!url) { toast('请输入URL', 'error'); return; }
+      if (pickerMode === 'image') {
+        insertImageToEditor(url);
+      } else {
+        insertVideoToEditor(url);
+      }
+      closeMediaPicker();
+    }
+
+    function insertImageToEditor(url) {
+      const width = document.getElementById('imgWidth').value.trim();
+      const align = document.getElementById('imgAlign').value;
+      const caption = document.getElementById('imgCaption').value.trim();
+
+      let style = '';
+      if (width) style += 'width:' + width + ';';
+      if (align === 'center') style += 'display:block;margin:0 auto;';
+      else if (align === 'left') style += 'float:left;margin:0 16px 8px 0;';
+      else if (align === 'right') style += 'float:right;margin:0 0 8px 16px;';
+
+      let html = '<img src="' + escAttr(url) + '"' + (style ? ' style="' + style + '"' : '') + ' alt="">';
+      if (caption) {
+        html = '<figure style="text-align:' + (align === 'center' ? 'center' : (align === 'right' ? 'right' : 'left')) + ';">' +
+          html + '<figcaption style="font-size:0.85rem;color:#95a5a6;margin-top:6px;">' + escHtml(caption) + '</figcaption></figure>';
+      }
+
+      const editor = document.getElementById('rteContent');
+      editor.focus();
+      document.execCommand('insertHTML', false, html);
+    }
+
+    function insertVideoToEditor(url) {
+      const width = document.getElementById('videoWidth').value.trim() || '100%';
+      const height = document.getElementById('videoHeight').value.trim() || 'auto';
+      const autoplay = document.getElementById('videoAutoplay').checked;
+      const controls = document.getElementById('videoControls').checked;
+
+      let html;
+      // 检查是否为嵌入链接（YouTube/Bilibili等）
+      if (url.includes('youtube.com/embed') || url.includes('bilibili.com/player') || url.includes('iframe')) {
+        html = '<div style="text-align:center;margin:16px 0;"><iframe src="' + escAttr(url) + '" style="width:' + width + ';height:' + (height === 'auto' ? '360px' : height) + ';border:none;" allowfullscreen></iframe></div>';
+      } else {
+        // 本地视频文件
+        let attrs = 'style="width:' + width + ';' + (height !== 'auto' ? 'height:' + height + ';' : 'max-height:480px;') + '" ';
+        if (controls) attrs += 'controls ';
+        if (autoplay) attrs += 'autoplay muted ';
+        attrs += 'playsinline';
+        html = '<div style="text-align:center;margin:16px 0;"><video ' + attrs + '><source src="' + escAttr(url) + '">您的浏览器不支持视频播放</video></div>';
+      }
+
+      const editor = document.getElementById('rteContent');
+      editor.focus();
+      document.execCommand('insertHTML', false, html);
+    }
+
+    async function handlePickerUpload(files) {
+      if (!files || files.length === 0) return;
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append('file', file);
+        try {
+          const res = await fetch(API + '/media/upload', { method: 'POST', body: formData });
+          const json = await res.json();
+          if (!json.success) toast('上传失败: ' + (json.error || ''), 'error');
+        } catch (e) {
+          toast('上传失败: ' + e.message, 'error');
+        }
+      }
+      toast('上传完成', 'success');
+      loadPickerMedia();
+    }
+
+    function insertTable() {
+      const rows = prompt('表格行数:', '3');
+      const cols = prompt('表格列数:', '3');
+      if (!rows || !cols) return;
+      const r = parseInt(rows), c = parseInt(cols);
+      if (isNaN(r) || isNaN(c) || r < 1 || c < 1) return;
+      let html = '<table style="width:100%;border-collapse:collapse;margin:16px 0;"><tbody>';
+      for (let i = 0; i < r; i++) {
+        html += '<tr>';
+        for (let j = 0; j < c; j++) {
+          const tag = i === 0 ? 'th' : 'td';
+          html += '<' + tag + ' style="border:1px solid #dce4ec;padding:8px 12px;' + (i === 0 ? 'background:#f0f4f8;font-weight:600;' : '') + '">&nbsp;</' + tag + '>';
+        }
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      const editor = document.getElementById('rteContent');
+      editor.focus();
+      document.execCommand('insertHTML', false, html);
+    }
+
+    function changeTextColor() {
+      const color = prompt('输入颜色值（如 #e67e22 或 red）:', '#e67e22');
+      if (color) document.execCommand('foreColor', false, color);
+    }
+
+    function changeBgColor() {
+      const color = prompt('输入背景色值（如 #fff3cd 或 yellow）:', '#fff3cd');
+      if (color) document.execCommand('hiliteColor', false, color);
+    }
+
+    // ===== 媒体库 =====
+    let mediaData = [];
+
+    async function loadMedia() {
+      try {
+        const res = await fetch(API + '/media');
+        const json = await res.json();
+        if (json.success) {
+          mediaData = json.data;
+          renderMedia();
+        }
+      } catch (e) {
+        toast('加载媒体列表失败: ' + e.message, 'error');
+      }
+    }
+
+    function renderMedia() {
+      const grid = document.getElementById('mediaGrid');
+      if (mediaData.length === 0) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><p>暂无媒体文件，上传第一个文件吧</p></div>';
+        return;
+      }
+      grid.innerHTML = mediaData.map(m => {
+        const isImage = m.mimetype && m.mimetype.startsWith('image/');
+        const thumb = isImage
+          ? `<div class="media-thumb"><img src="${m.path}" alt="${escHtml(m.original_name)}" loading="lazy"></div>`
+          : `<div class="media-thumb"><div class="file-icon">&#128196;</div></div>`;
+        const sizeStr = m.size > 1024 * 1024
+          ? (m.size / 1024 / 1024).toFixed(1) + ' MB'
+          : (m.size / 1024).toFixed(0) + ' KB';
+        return `
+          <div class="media-card" onclick="copyMediaUrl('${escAttr(m.path)}')">
+            ${thumb}
+            <div class="media-info">
+              <div class="name" title="${escHtml(m.original_name)}">${escHtml(m.original_name)}</div>
+              <div class="meta">${sizeStr}</div>
+            </div>
+            <button class="del-btn" onclick="event.stopPropagation();confirmDeleteMedia(${m.id},'${escAttr(m.original_name)}')">&times;</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyMediaUrl(path) {
+      const url = window.location.origin + path;
+      navigator.clipboard.writeText(url).then(() => {
+        toast('已复制链接: ' + url, 'success');
+      }).catch(() => {
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast('已复制链接: ' + url, 'success');
+      });
+    }
+
+    function confirmDeleteMedia(id, name) {
+      showConfirm('删除文件', '确定要删除文件"' + name + '"吗？', async () => {
+        try {
+          const res = await fetch(API + '/media/' + id, { method: 'DELETE' });
+          const json = await res.json();
+          if (json.success) {
+            toast('删除成功', 'success');
+            loadMedia();
+          } else {
+            toast(json.error || '删除失败', 'error');
+          }
+        } catch (e) {
+          toast('删除失败: ' + e.message, 'error');
+        }
+      });
+    }
+
+    // 文件上传
+    async function handleFileUpload(files) {
+      if (!files || files.length === 0) return;
+      for (const file of files) {
+        const formData = new FormData();
+        formData.append('file', file);
+        try {
+          const res = await fetch(API + '/media/upload', {
+            method: 'POST',
+            body: formData
+          });
+          const json = await res.json();
+          if (!json.success) {
+            toast('上传失败: ' + (json.error || '未知错误'), 'error');
+          }
+        } catch (e) {
+          toast('上传失败: ' + e.message, 'error');
+        }
+      }
+      toast('上传完成', 'success');
+      loadMedia();
+    }
+
+    // 拖拽上传
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('drag-over');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      handleFileUpload(e.dataTransfer.files);
+    });
+
+    // 媒体选择器拖拽上传
+    const pickerDropZone = document.getElementById('pickerDropZone');
+    const pickerFileInput = document.getElementById('pickerFileInput');
+    pickerDropZone.addEventListener('click', () => pickerFileInput.click());
+    pickerDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      pickerDropZone.style.borderColor = 'var(--primary-light)';
+      pickerDropZone.style.background = 'rgba(41,128,185,.08)';
+    });
+    pickerDropZone.addEventListener('dragleave', () => {
+      pickerDropZone.style.borderColor = '';
+      pickerDropZone.style.background = '';
+    });
+    pickerDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      pickerDropZone.style.borderColor = '';
+      pickerDropZone.style.background = '';
+      handlePickerUpload(e.dataTransfer.files);
+    });
+
+    // ===== 站点设置 =====
+    let configData = {};
+
+    const configLabels = {
+      'site_title': '站点标题',
+      'site_subtitle': '站点副标题',
+      'site_keywords': '站点关键词',
+      'site_description': '站点描述'
+    };
+
+    async function loadSettings() {
+      try {
+        const res = await fetch(API + '/site-info');
+        const json = await res.json();
+        if (json.success) {
+          configData = json.data;
+          renderSettings();
+        }
+      } catch (e) {
+        toast('加载设置失败: ' + e.message, 'error');
+      }
+    }
+
+    function renderSettings() {
+      const form = document.getElementById('settingsForm');
+      form.innerHTML = Object.keys(configData).map(key => {
+        const label = configLabels[key] || key;
+        const isLong = key === 'site_description' || key === 'site_keywords';
+        if (isLong) {
+          return `<div class="form-group"><label>${escHtml(label)}</label><textarea class="form-input" id="cfg_${key}" rows="3">${escHtml(configData[key] || '')}</textarea></div>`;
+        }
+        return `<div class="form-group"><label>${escHtml(label)}</label><input type="text" class="form-input" id="cfg_${key}" value="${escHtml(configData[key] || '')}"></div>`;
+      }).join('');
+    }
+
+    async function saveSettings() {
+      const keys = Object.keys(configData);
+      let success = true;
+      for (const key of keys) {
+        const el = document.getElementById('cfg_' + key);
+        if (!el) continue;
+        const value = el.value;
+        try {
+          const res = await fetch(API + '/config/' + key, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ value })
+          });
+          const json = await res.json();
+          if (!json.success) success = false;
+        } catch (e) {
+          success = false;
+          toast('保存配置失败: ' + e.message, 'error');
+        }
+      }
+      if (success) toast('设置保存成功', 'success');
+    }
+
+    // ===== 预览功能 =====
+    function previewPage() {
+      const title = document.getElementById('editTitle').value.trim() || '页面预览';
+      const content = document.getElementById('rteContent').innerHTML;
+      const slug = document.getElementById('editSlug').value;
+
+      document.getElementById('previewPageTitle').textContent = title;
+      document.getElementById('previewOverlay').classList.add('active');
+
+      // 构建完整的预览HTML，模拟前台页面结构
+      const previewHtml = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escHtml(title)} - 预览</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    body { margin: 0; }
+    .preview-watermark {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-30deg);
+      font-size: 60px;
+      color: rgba(0,0,0,.04);
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 9999;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-watermark">预览模式</div>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo-area">
+          <div class="logo-icon">
+            <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="52" height="52" rx="12" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+              <rect x="12" y="36" width="10" height="8" rx="2" fill="rgba(255,255,255,0.6)"/>
+              <rect x="23" y="28" width="10" height="16" rx="2" fill="rgba(255,255,255,0.75)"/>
+              <rect x="34" y="18" width="10" height="26" rx="2" fill="rgba(255,255,255,0.95)"/>
+              <path d="M17 32L28 24L39 14" stroke="#e67e22" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M33 14H39V20" stroke="#e67e22" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </div>
+          <div class="title-wrapper">
+            <h1 class="site-title">中高本"三阶递进、四维融通"课程体系山东范式的创新与实践</h1>
+            <p class="site-subtitle">构建现代职业教育体系 · 服务国家重大发展战略</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav">
+    <div class="container">
+      <ul class="nav-list">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="sbs/cgjj.html">申报书</a></li>
+        <li><a href="zjbg/cgbjywt.html">总结报告</a></li>
+        <li><a href="yyxg/cgtgyyzyzm.html">应用效果</a></li>
+        <li><a href="hjzm/zyhj.html">获奖证明</a></li>
+        <li><a href="qtcl/cgjds.html">其他材料</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <article class="content-article">
+      <div class="container">
+        <div class="content-body">
+          ${content}
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-content">
+        <p class="footer-text">中高本"三阶递进、四维融通"课程体系山东范式的创新与实践</p>
+        <p class="footer-copyright">© 2025 山东经贸职业学院</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/script.js"><\/script>
+</body>
+</html>`;
+
+      const frame = document.getElementById('previewFrame');
+      frame.srcdoc = previewHtml;
+
+      // 重置为桌面端视图
+      setPreviewSize('desktop');
+    }
+
+    function closePreview() {
+      document.getElementById('previewOverlay').classList.remove('active');
+      const frame = document.getElementById('previewFrame');
+      frame.srcdoc = '';
+    }
+
+    function setPreviewSize(size) {
+      const viewport = document.getElementById('previewViewport');
+      viewport.classList.remove('size-desktop', 'size-tablet', 'size-mobile');
+      if (size !== 'desktop') {
+        viewport.classList.add('size-' + size);
+      }
+      // 更新按钮状态
+      document.querySelectorAll('.preview-size-btn').forEach(btn => btn.classList.remove('active'));
+      const btns = document.querySelectorAll('.preview-size-btn');
+      if (size === 'desktop') btns[0].classList.add('active');
+      else if (size === 'tablet') btns[1].classList.add('active');
+      else if (size === 'mobile') btns[2].classList.add('active');
+    }
+
+    // ===== 初始化 =====
+    loadPages();
+  </script>
+</body>
+</html>

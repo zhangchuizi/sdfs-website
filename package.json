@@ -1,0 +1,37 @@
+{
+  "name": "sdfs-website",
+  "version": "1.0.0",
+  "description": "中高本三阶递进四维融通课程体系网站",
+  "scripts": {
+    "test": "jest",
+    "serve": "npx serve .",
+    "server": "node server/index.js",
+    "dev": "node server/index.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "testMatch": ["**/__tests__/**/*.test.js"],
+    "projects": [
+      {
+        "displayName": "frontend",
+        "testEnvironment": "jsdom",
+        "testMatch": ["<rootDir>/__tests__/page.test.js"]
+      },
+      {
+        "displayName": "backend",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/__tests__/api.test.js"]
+      }
+    ]
+  }
+}
